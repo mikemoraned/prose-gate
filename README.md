@@ -64,8 +64,19 @@ naming each skill to require:
 
 ## Working on it
 
-    just build   # the release binary
-    just test    # the tests
+    just prerequisites   # cargo-audit, cargo-edit and jq, once per machine
+    just build           # the release binary
+    just test            # the tests
+    just outdated        # each pinned crate with a newer release
+    just audit           # each crate in Cargo.lock against the RustSec advisory database
+
+If `just audit` flags a crate, run `just audit-update`, and commit the changed `Cargo.lock` on its
+own. That recipe moves each flagged crate to its newest compatible release, then audits again. A
+crate the second audit still flags needs a major version or a dependent's upgrade.
+
+The resolver skips a release less than seven days old, through `global-min-publish-age` in
+`.cargo/config.toml`. `just audit-update` lifts that age for its own update, so a security fix
+lands the day it is published.
 
 ## Limits
 
