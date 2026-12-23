@@ -69,7 +69,7 @@ pub fn block_reason(missing: &[&str], changed: &[String]) -> String {
     format!(
         "Prose changed in this session, and these skills were never invoked:\n{}\n\n\
          Changed:\n{}\n\n\
-         CLAUDE.md requires each of them before a first draft. Invoke what is missing with the \
+         The project requires each of them before a first draft. Invoke what is missing with the \
          Skill tool and take the prose through its rules, or say plainly that the change carries \
          no prose — a ticked checkbox, a rename, a path.",
         list(missing),

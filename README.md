@@ -33,15 +33,39 @@ The search walks the whole of each line rather than a fixed path into it, so nes
 Unparseable lines are skipped, since a transcript is written as the session runs and its last
 line can be half-written.
 
-## Running it
+## Installing it
 
-    just build   # the release binary the hook names
+Install it once per machine:
+
+    cargo install --git https://github.com/mikemoraned/prose-gate
+
+The binary lands in `~/.cargo/bin`. A project wires it as a Stop hook in `.claude/settings.json`,
+naming each skill to require:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "prose-gate --require <skill> --require <skill>",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`--glob` takes a git pathspec for the files that count as prose, and defaults to `*.md`.
+
+## Working on it
+
+    just build   # the release binary
     just test    # the tests
-
-From the repository root, `just prerequisites` builds it alongside the other repo-wide tools.
-
-The hook is wired in `.claude/settings.json`, which names the binary and the skills to require.
-Build it once per checkout.
 
 ## Limits
 
