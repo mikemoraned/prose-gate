@@ -1,11 +1,17 @@
-use prose_gate::{missing, skills_invoked};
+#![allow(clippy::expect_used, reason = "a test reports failure by panicking")]
+
+use prose_gate::{Skill, missing, skills_invoked};
 use serde_json::{Value, json};
 
 const WRITING: &str = "softaworks-agent-toolkit-writing-clearly-and-concisely";
 const TECHNICAL: &str = "technical-writing:technical-writing";
 
-fn required() -> Vec<String> {
-    vec![WRITING.to_string(), TECHNICAL.to_string()]
+fn skill(name: &str) -> Skill {
+    Skill::new(name).expect("a skill's name is not empty")
+}
+
+fn required() -> Vec<Skill> {
+    vec![skill(WRITING), skill(TECHNICAL)]
 }
 
 fn line(value: Value) -> String {
@@ -33,7 +39,7 @@ fn invocation(skill: &str) -> String {
 fn an_invocation_is_found_however_deeply_it_nests() {
     let found = skills_invoked(&invocation(WRITING));
     assert_eq!(
-        found.iter().map(String::as_str).collect::<Vec<_>>(),
+        found.iter().map(Skill::as_str).collect::<Vec<_>>(),
         [WRITING]
     );
 }
@@ -47,7 +53,13 @@ fn every_invocation_of_a_session_is_found() {
 #[test]
 fn a_skill_never_invoked_is_reported_alone() {
     let found = skills_invoked(&invocation(WRITING));
-    assert_eq!(missing(&required(), &found), [TECHNICAL]);
+    assert_eq!(
+        missing(&required(), &found)
+            .into_iter()
+            .map(Skill::as_str)
+            .collect::<Vec<_>>(),
+        [TECHNICAL]
+    );
 }
 
 #[test]
@@ -90,7 +102,7 @@ fn an_unparseable_line_leaves_the_rest_readable() {
     assert_eq!(
         skills_invoked(&transcript)
             .iter()
-            .map(String::as_str)
+            .map(Skill::as_str)
             .collect::<Vec<_>>(),
         [TECHNICAL]
     );

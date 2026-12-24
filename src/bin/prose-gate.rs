@@ -1,8 +1,9 @@
 use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use clap::Parser;
-use prose_gate::{StopPayload, block_reason, missing, skills_invoked};
+use prose_gate::{Skill, StopPayload, block_reason, missing, skills_invoked};
 
 /// A Claude Code Stop hook: a session that changed prose has to have invoked the writing skills.
 #[derive(Parser)]
@@ -10,7 +11,7 @@ use prose_gate::{StopPayload, block_reason, missing, skills_invoked};
 struct Args {
     /// A skill the session has to have invoked. Repeat for each.
     #[arg(long = "require", value_name = "SKILL", required = true)]
-    required: Vec<String>,
+    required: Vec<Skill>,
 
     /// Which changed files count as prose, as a git pathspec.
     #[arg(long, value_name = "PATHSPEC", default_value = "*.md")]
@@ -31,13 +32,13 @@ fn main() {
         return;
     }
 
-    let cwd = payload.cwd.unwrap_or_else(|| ".".into());
+    let cwd = payload.cwd.unwrap_or_else(|| PathBuf::from("."));
     let Some(root) = git(&cwd, &["rev-parse", "--show-toplevel"]) else {
         return;
     };
-    let root = root.trim();
+    let root = PathBuf::from(root.trim());
 
-    let Some(status) = git(root, &["status", "--porcelain", "--", &args.glob]) else {
+    let Some(status) = git(&root, &["status", "--porcelain", "--", &args.glob]) else {
         return;
     };
     let changed: Vec<String> = status.lines().map(str::to_string).collect();
@@ -64,7 +65,7 @@ fn main() {
     println!("{decision}");
 }
 
-fn git(dir: &str, args: &[&str]) -> Option<String> {
+fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let output = Command::new("git")
         .arg("-C")
         .arg(dir)
