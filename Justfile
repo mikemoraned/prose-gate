@@ -22,9 +22,9 @@ build:
 test: test-doc-links
     cargo nextest run
 
-# Check that every link between the docs resolves.
+# Check that every link between the docs, and between the shared Claude Code files, resolves.
 test-doc-links:
-    doclinks .
+    doclinks . .claude/shared
 
 # Report every pinned crate with a newer release.
 outdated:
