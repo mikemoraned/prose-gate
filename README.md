@@ -64,7 +64,7 @@ naming each skill to require:
 
 ## Working on it
 
-    just prerequisites   # cargo-audit, cargo-edit and jq, once per machine
+    just prerequisites   # cargo-audit, cargo-edit, jq, and the release binary the hook runs
     just build           # the release binary
     just test            # the tests
     just outdated        # each pinned crate with a newer release

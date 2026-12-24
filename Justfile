@@ -7,11 +7,12 @@ flagged_update_args := '''
     | .[]
 '''
 
-# Install the tools the other recipes need.
+# Install the tools the other recipes need, and build the release binary the Stop hook runs.
 prerequisites:
     cargo install cargo-audit
     cargo install cargo-edit
     brew install jq
+    just build
 
 build:
     cargo build --release

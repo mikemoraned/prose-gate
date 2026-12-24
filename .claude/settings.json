@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "prose-gate --require softaworks-agent-toolkit-writing-clearly-and-concisely --require technical-writing",
+            "command": "\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/target/release/prose-gate\" --require softaworks-agent-toolkit-writing-clearly-and-concisely --require technical-writing",
             "timeout": 10,
             "statusMessage": "Checking prose went through the writing skills"
           }
