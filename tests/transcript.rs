@@ -4,7 +4,7 @@ use prose_gate::{Skill, missing, skills_invoked};
 use serde_json::{Value, json};
 
 const WRITING: &str = "softaworks-agent-toolkit-writing-clearly-and-concisely";
-const TECHNICAL: &str = "technical-writing:technical-writing";
+const TECHNICAL: &str = "technical-writing";
 
 fn skill(name: &str) -> Skill {
     Skill::new(name).expect("a skill's name is not empty")
@@ -18,8 +18,7 @@ fn line(value: Value) -> String {
     value.to_string()
 }
 
-/// The shape a transcript records a call in, nested as Claude Code writes it.
-fn invocation(skill: &str) -> String {
+fn transcript_line_invoking(name: &str) -> String {
     line(json!({
         "type": "assistant",
         "message": {
@@ -28,7 +27,7 @@ fn invocation(skill: &str) -> String {
                 "type": "tool_use",
                 "id": "toolu_01",
                 "name": "Skill",
-                "input": { "skill": skill },
+                "input": { "skill": name },
                 "caller": { "type": "direct" }
             }]
         }
@@ -37,7 +36,7 @@ fn invocation(skill: &str) -> String {
 
 #[test]
 fn an_invocation_is_found_however_deeply_it_nests() {
-    let found = skills_invoked(&invocation(WRITING));
+    let found = skills_invoked(&transcript_line_invoking(WRITING));
     assert_eq!(
         found.iter().map(Skill::as_str).collect::<Vec<_>>(),
         [WRITING]
@@ -46,13 +45,17 @@ fn an_invocation_is_found_however_deeply_it_nests() {
 
 #[test]
 fn every_invocation_of_a_session_is_found() {
-    let transcript = format!("{}\n{}\n", invocation(WRITING), invocation(TECHNICAL));
+    let transcript = format!(
+        "{}\n{}\n",
+        transcript_line_invoking(WRITING),
+        transcript_line_invoking(TECHNICAL)
+    );
     assert!(missing(&required(), &skills_invoked(&transcript)).is_empty());
 }
 
 #[test]
 fn a_skill_never_invoked_is_reported_alone() {
-    let found = skills_invoked(&invocation(WRITING));
+    let found = skills_invoked(&transcript_line_invoking(WRITING));
     assert_eq!(
         missing(&required(), &found)
             .into_iter()
@@ -98,7 +101,10 @@ fn naming_a_skill_in_prose_is_not_an_invocation() {
 
 #[test]
 fn an_unparseable_line_leaves_the_rest_readable() {
-    let transcript = format!("not json\n{}\n{{\"type\":\"assis", invocation(TECHNICAL));
+    let transcript = format!(
+        "not json\n{}\n{{\"type\":\"assis",
+        transcript_line_invoking(TECHNICAL)
+    );
     assert_eq!(
         skills_invoked(&transcript)
             .iter()
