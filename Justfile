@@ -13,13 +13,18 @@ prerequisites:
     cargo install --locked cargo-nextest
     cargo install cargo-edit
     brew install jq
+    cargo install --git https://github.com/mikemoraned/doclinks
     just build
 
 build:
     cargo build --release
 
-test:
+test: test-doc-links
     cargo nextest run
+
+# Check that every link between the docs resolves.
+test-doc-links:
+    doclinks .
 
 # Report every pinned crate with a newer release.
 outdated:
